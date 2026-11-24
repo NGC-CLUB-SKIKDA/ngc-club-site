@@ -139,7 +139,7 @@
 <form class="form" id="regF">
   <div class="row"><label>First name<input name="fn" required autocomplete="given-name"></label><label>Last name<input name="ln" required autocomplete="family-name"></label></div>
   <div class="row"><label>Email<input type="email" name="em" required autocomplete="email"></label><label>Password<input type="password" name="pw" required autocomplete="new-password" minlength="6"></label></div>
-  <label>Date of birth<input type="date" name="bd" required autocomplete="bday"></label>
+  <div class="row"><label>Date of birth<input type="date" name="bd" required autocomplete="bday"></label><label>Phone number<input type="tel" name="ph" required autocomplete="tel" inputmode="tel" pattern="[+0-9 ]{8,16}" title="Digits only, for example 0550 12 34 56" placeholder="05 50 12 34 56"></label></div>
   <div class="row"><label>What do you study?<input name="st" required></label>
   <label>Year<select name="yr" required><option value="">Choose</option><option>1st year</option><option>2nd year</option><option>3rd year</option><option>Master 1</option><option>Master 2</option><option>PhD</option></select></label></div>
   <label>Department of interest<select name="dp" required><option value="">Choose</option><option>Petrochemistry &amp; Chemical Engineering</option><option>Computer Science, Robotics &amp; Automation</option><option>Communications &amp; External Relations</option><option>Decoration &amp; Design</option><option>Human Resources</option></select></label>
@@ -334,6 +334,15 @@ if (inForm) {
   });
 }
 
+// ---- Automatic invitation email (Google Apps Script). Paste your Web app URL between the quotes; leave empty to turn it off.
+const INVITE_URL = "https://script.google.com/macros/s/AKfycbyWajwpEewVEGy1nxBy7SATo1ZYOXmVku3rsCvMQBP9y0j4pImAm0UJBbiFd5hWbWkQ/exec";
+function sendInvite(idToken, name) {
+  if (!INVITE_URL) return;
+  try {
+    fetch(INVITE_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: idToken, name: name }) }).catch(() => {});
+  } catch (e) { console.warn("Invitation email request failed:", e); }
+}
+
 // ---- Member registration: creates the account + a "pending" application. Admins approve it from the dashboard.
 const regForm = document.getElementById("regF");
 const regMsg = document.getElementById("regM");
@@ -344,9 +353,10 @@ if (regForm) {
     let cred = null;
     try {
       const g = (n) => regForm[n].value.trim();
-      const profile = { firstName: g("fn"), lastName: g("ln"), email: g("em"), birthday: regForm.bd.value, study: g("st"), year: regForm.yr.value, department: regForm.dp.value, skills: g("sk") };
+      const profile = { firstName: g("fn"), lastName: g("ln"), email: g("em"), birthday: regForm.bd.value, phone: g("ph"), study: g("st"), year: regForm.yr.value, department: regForm.dp.value, skills: g("sk") };
       cred = await firebase.auth().createUserWithEmailAndPassword(profile.email, regForm.pw.value);
       await db.collection("members").doc(cred.user.uid).set({ ...profile, status: "pending", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      try { sendInvite(await cred.user.getIdToken(), profile.firstName); } catch (e4) {}
       try { await firebase.auth().signOut(); } catch (e2) {}
       regForm.reset();
       regMsg.textContent = T("Application received! Please wait for the admins' reply by email.");
@@ -383,7 +393,7 @@ async function loadMembers() {
       const title = document.createElement("strong");
       title.textContent = (m.firstName || "") + " " + (m.lastName || "") + " - " + st.toUpperCase();
       box.appendChild(title);
-      [["Email", m.email], ["Studies", (m.study || "") + (m.year ? " (" + m.year + ")" : "")], ["Department", m.department], ["Birthday", m.birthday], ["Skills", m.skills]].forEach(([k, v]) => {
+      [["Email", m.email], ["Phone", m.phone], ["Studies", (m.study || "") + (m.year ? " (" + m.year + ")" : "")], ["Department", m.department], ["Birthday", m.birthday], ["Skills", m.skills]].forEach(([k, v]) => {
         const p = document.createElement("div");
         p.style.cssText = "margin:3px 0;font-size:.92rem;";
         p.textContent = k + ": " + (v || "-");
@@ -395,6 +405,13 @@ async function loadMembers() {
       const setStatus = async (v) => { try { await d.ref.update({ status: v }); loadMembers(); } catch (err) { alert("Could not update (" + (err.code || "error") + ")"); } };
       if (st !== "approved") mk("Approve", () => setStatus("approved"));
       if (st !== "rejected") mk("Reject", () => setStatus("rejected"));
+      if (m.phone) {
+        const call = document.createElement("a");
+        call.href = "tel:" + String(m.phone).replace(/[^+0-9]/g, "");
+        call.textContent = "Call";
+        call.style.cssText = "padding:6px 12px;align-self:center;";
+        row.appendChild(call);
+      }
       const a = document.createElement("a");
       const body = st === "rejected"
         ? "Hello " + (m.firstName || "") + ",\n\nThank you for your interest in New Generation Club. Unfortunately we cannot accept your application right now.\n\nNew Generation Club"
