@@ -71,6 +71,14 @@
   <h3 style="margin-top: 20px;">Member Applications</h3>
   <div id="memList"><p>Loading applications...</p></div>
 
+  <h3 style="margin-top: 20px;">Registrations</h3>
+  <form id="regCtl" style="background:#fff;padding:14px;border-radius:6px;display:grid;gap:8px;margin-bottom:10px;">
+    <label><input type="checkbox" id="regOpen" style="width:auto;"> Registrations are open</label>
+    <textarea id="regMsgEn" rows="2" maxlength="240" placeholder="Message shown when closed (English)" style="padding:8px;"></textarea>
+    <textarea id="regMsgAr" rows="2" maxlength="240" dir="rtl" placeholder="الرسالة عند إغلاق التسجيل (بالعربية)" style="padding:8px;"></textarea>
+    <div><button type="submit" style="padding:8px 16px; cursor:pointer;">Save</button> <span id="regSaved" style="margin-inline-start:8px;"></span></div>
+  </form>
+
   <h3 style="margin-top: 20px;">Announcement Bar</h3>
   <form id="annForm" style="background:#fff;padding:14px;border-radius:6px;display:grid;gap:8px;margin-bottom:10px;">
     <label><input type="checkbox" id="annOn" style="width:auto;"> Show the bar</label>
@@ -136,6 +144,7 @@
 </div>
 
 <dialog id="regD"><h2 style="font-size:1.5rem">Become a member</h2><p class="lead" style="margin-bottom:1rem">Fill in your details to register.</p>
+<div id="regClosed" hidden><p id="regClosedT" style="margin:0 0 1rem"></p><div style="display:flex;justify-content:flex-end"><button type="button" class="solid" data-close>Close</button></div></div>
 <form class="form" id="regF">
   <div class="row"><label>First name<input name="fn" required autocomplete="given-name"></label><label>Last name<input name="ln" required autocomplete="family-name"></label></div>
   <div class="row"><label>Email<input type="email" name="em" required autocomplete="email"></label><label>Password<input type="password" name="pw" required autocomplete="new-password" minlength="6"></label></div>
@@ -369,6 +378,7 @@ const regMsg = document.getElementById("regM");
 if (regForm) {
   regForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (NGC.getReg().open === false) { regMsg.textContent = T("Registrations closed"); return; }
     regMsg.textContent = T("Creating your account...");
     let cred = null;
     try {
@@ -479,6 +489,39 @@ if (annForm) {
       saved.textContent = "Saved!";
     } catch (err) {
       console.error("Could not save announcement:", err);
+      saved.textContent = "Could not save (" + (err.code || "error") + "). Check the Firestore rules.";
+    }
+  });
+}
+
+// ---- Registration switch (Firestore: settings/registration). Everyone can read it, only the admin can change it.
+const regRef = db.collection("settings").doc("registration");
+const regCtl = document.getElementById("regCtl");
+const fillReg = (d) => {
+  document.getElementById("regOpen").checked = d.open !== false;
+  document.getElementById("regMsgEn").value = d.en || "";
+  document.getElementById("regMsgAr").value = d.ar || "";
+};
+regRef.get()
+  .then((s) => { if (s.exists) NGC.setReg(s.data()); fillReg(NGC.getReg()); })
+  .catch((e) => { console.warn("Registration setting not loaded:", e.code); fillReg(NGC.getReg()); });
+if (regCtl) {
+  regCtl.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const saved = document.getElementById("regSaved");
+    const data = {
+      open: document.getElementById("regOpen").checked,
+      en: document.getElementById("regMsgEn").value.trim(),
+      ar: document.getElementById("regMsgAr").value.trim(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    saved.textContent = "Saving...";
+    try {
+      await regRef.set(data);
+      NGC.setReg({ open: data.open, en: data.en, ar: data.ar });
+      saved.textContent = data.open ? "Saved: registrations are OPEN." : "Saved: registrations are CLOSED.";
+    } catch (err) {
+      console.error("Could not save the registration setting:", err);
       saved.textContent = "Could not save (" + (err.code || "error") + "). Check the Firestore rules.";
     }
   });

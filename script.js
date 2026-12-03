@@ -9,7 +9,7 @@ function applyLang(){var ar=LANG==="ar";document.documentElement.lang=LANG;docum
  list.forEach(function(n){if(n.parentNode.closest("script,style"))return;if(n.__en===undefined){var k=norm(n.nodeValue);if(!k||!(k in AR))return;n.__en=n.nodeValue}
   var m=n.__en.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=ar?m[1]+AR[norm(m[2])]+m[3]:n.__en});
  document.querySelectorAll("[placeholder]").forEach(function(o){if(!o.dataset.en)o.dataset.en=o.placeholder;o.placeholder=T(o.dataset.en)});
- $("#bLang").textContent=ar?"English":"العربية";showW();renderEvents();renderAnn()}
+ $("#bLang").textContent=ar?"English":"العربية";showW();renderEvents();renderAnn();renderReg()}
 function showW(){$("#welcome").textContent=WN?T("Welcome,")+" "+WN+(LANG==="ar"?"":"."):""}
 document.querySelectorAll("#regF select option").forEach(function(o){if(!o.hasAttribute("value"))o.value=o.textContent});
 
@@ -65,6 +65,12 @@ function renderAnn(){var a=$("#annc");if(!a)return;var ar=LANG==="ar",t=(ar?(ANN
  if(ANN.link&&/^(#|https?:\/\/|mailto:)/.test(ANN.link)){l.href=ANN.link;l.textContent=T("Learn more");l.hidden=false}else l.hidden=true;
  a.hidden=false}
 if($("#anncX"))$("#anncX").onclick=function(){try{localStorage.setItem("ngc_ann",(ANN.en||"")+"|"+(ANN.ar||""))}catch(e){}$("#annc").hidden=true};
+var REG={open:true,en:"Registrations are now closed. Follow our social media to hear about the next recruitment.",ar:"التسجيل مغلق حالياً. تابعوا صفحاتنا على مواقع التواصل لمعرفة موعد التسجيل القادم."};
+function renderReg(){var ar=LANG==="ar",closed=REG.open===false,f=$("#regF"),c=$("#regClosed"),ld=document.querySelector("#regD .lead"),b=$("#bReg");
+ if(!f||!c)return;
+ f.style.display=closed?"none":"";c.hidden=!closed;if(ld)ld.style.display=closed?"none":"";
+ $("#regClosedT").textContent=(ar?(REG.ar||REG.en):(REG.en||REG.ar))||"";
+ if(b)b.textContent=closed?T("Registrations closed"):T("Register")}
 var evFilter="all";
 function renderEvents(){var ar=LANG==="ar",g=$("#evGrid");if(!g)return;
  $("#evChips").innerHTML=["all"].concat(Object.keys(TAGS)).filter(function(k){return k==="all"||EVENTS.some(function(e){return e.k===k})}).map(function(k){return'<button type="button" class="evc'+(k===evFilter?" on":"")+'" data-k="'+k+'" style="--a:'+(k==="all"?"#8db8f5":TAGS[k][1])+'">'+T(k==="all"?"All":TAGS[k][0])+'</button>'}).join("");
@@ -133,6 +139,6 @@ window.addEventListener("mousemove",function(e){if(!drag)return;var dx=e.clientX
 window.addEventListener("mouseup",function(){if(drag&&!drag.m&&!lb.hidden)lbZoom(lbZ>1?1:2.5);drag=null});
 lbBox.addEventListener("wheel",function(e){e.preventDefault();lbZoom(lbZ+(e.deltaY<0?.4:-.4))},{passive:false});
 document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key==="Escape"){lbClose();e.stopPropagation()}else if(e.key==="ArrowLeft")lbGo(-1);else if(e.key==="ArrowRight")lbGo(1);else if(e.key==="+")lbZoom(lbZ+.75);else if(e.key==="-")lbZoom(lbZ-.75)},true);
-window.NGC={T:T,welcome:welcome,confetti:confetti,getAnn:function(){return Object.assign({},ANN)},setAnn:function(o){ANN=Object.assign({},ANN,o);renderAnn()}};
+window.NGC={T:T,welcome:welcome,confetti:confetti,getAnn:function(){return Object.assign({},ANN)},setAnn:function(o){ANN=Object.assign({},ANN,o);renderAnn()},getReg:function(){return Object.assign({},REG)},setReg:function(o){REG=Object.assign({},REG,o);renderReg()}};
 applyLang();
 })();
