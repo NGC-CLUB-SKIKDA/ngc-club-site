@@ -155,7 +155,7 @@
   <div style="display:flex;gap:.6rem;justify-content:flex-end"><button type="button" data-close>Cancel</button><button class="solid" type="submit">Sign in</button></div>
 </form></dialog>
 
-<button id="adminJump" type="button" hidden>Admin dashboard &#8595;</button>
+<button id="adminJump" type="button" style="display:none">Admin dashboard &#8595;</button>
 <footer>© 2026 New Generation Club · University of 20 August 1955 – Skikda</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -176,6 +176,16 @@ if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 const db = firebase.firestore();
+
+// Sign-in lasts only for the current browser session. Closing the browser signs the admin out,
+// so the dashboard is never shown to someone who has not just signed in with the club email.
+try {
+  if (localStorage.getItem("ngc_auth_v") !== "2") {      // one-time: clear any older saved sign-in
+    localStorage.setItem("ngc_auth_v", "2");
+    firebase.auth().signOut();
+  }
+} catch (e) {}
+firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
 const T = (s) => NGC.T(s);
 const ADMIN_EMAIL = "new.generation.club.21@gmail.com";
 
@@ -220,13 +230,13 @@ firebase.auth().onAuthStateChanged((user) => {
   if (user && user.email === ADMIN_EMAIL) {
     if (loginSection) loginSection.style.display = "none";
     if (dashboardSection) dashboardSection.style.display = "block";
-    { const j = document.getElementById("adminJump"); if (j) j.hidden = false; }
+    { const j = document.getElementById("adminJump"); if (j) j.style.display = "block"; }
     if (signedInEmailEl) signedInEmailEl.textContent = user.email;
     loadIndexFeedback();
     loadMembers();
   } else {
     if (dashboardSection) dashboardSection.style.display = "none";
-    { const j = document.getElementById("adminJump"); if (j) j.hidden = true; }
+    { const j = document.getElementById("adminJump"); if (j) j.style.display = "none"; }
     if (loginSection) loginSection.style.display = "block";
   }
 });
