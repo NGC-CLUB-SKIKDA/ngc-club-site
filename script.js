@@ -9,7 +9,7 @@ function applyLang(){var ar=LANG==="ar";document.documentElement.lang=LANG;docum
  list.forEach(function(n){if(n.parentNode.closest("script,style"))return;if(n.__en===undefined){var k=norm(n.nodeValue);if(!k||!(k in AR))return;n.__en=n.nodeValue}
   var m=n.__en.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=ar?m[1]+AR[norm(m[2])]+m[3]:n.__en});
  document.querySelectorAll("[placeholder]").forEach(function(o){if(!o.dataset.en)o.dataset.en=o.placeholder;o.placeholder=T(o.dataset.en)});
- $("#bLang").textContent=ar?"English":"العربية";showW();renderEvents();renderAnn();renderReg()}
+ $("#bLang").textContent=ar?"English":"العربية";showW();renderEvents();renderAnn();renderReg();renderMoments()}
 function showW(){$("#welcome").textContent=WN?T("Welcome,")+" "+WN+(LANG==="ar"?"":"."):""}
 document.querySelectorAll("#regF select option").forEach(function(o){if(!o.hasAttribute("value"))o.value=o.textContent});
 
@@ -71,6 +71,15 @@ function renderReg(){var ar=LANG==="ar",closed=REG.open===false,f=$("#regF"),c=$
  f.style.display=closed?"none":"";c.hidden=!closed;if(ld)ld.style.display=closed?"none":"";
  $("#regClosedT").textContent=(ar?(REG.ar||REG.en):(REG.en||REG.ar))||"";
  if(b)b.textContent=closed?T("Registrations closed"):T("Register")}
+var MOMENTS=[{"k": "open", "c": "#ffb547", "t": "Open Day", "cover": "images/moments-open-cover.jpg", "pos": "50% 50%", "d": "The departments opened their doors and showed visitors what we build, test and create.", "date": "", "p": [["images/moments-open-1.jpg", ""], ["images/moments-open-2.jpg", ""], ["images/moments-open-3.jpg", ""], ["images/moments-open-4.jpg", ""], ["images/moments-open-5.jpg", ""], ["images/moments-open-6.jpg", ""], ["images/moments-open-7.jpg", ""], ["images/moments-open-8.jpg", ""], ["images/moments-open-9.jpg", ""], ["images/moments-open-10.jpg", ""], ["images/moments-open-11.jpg", ""]]}, {"k": "cyber", "c": "#5aa9ff", "t": "Cybersecurity Workshop", "cover": "images/moments-cyber-cover.jpg", "pos": "50% 50%", "d": "A workshop on the main types of cyber threats (viruses, phishing and ransomware) and simple ways to protect yourself online.", "date": "", "p": [["images/moments-cyber-1.jpg", ""], ["images/moments-cyber-2.jpg", ""], ["images/moments-cyber-3.jpg", ""], ["images/moments-cyber-4.jpg", ""], ["images/moments-cyber-5.jpg", ""]]}, {"k": "hang", "c": "#ff6fb5", "t": "Hangout Day", "cover": "images/moments-hang-cover.jpg", "pos": "50% 50%", "d": "A student excursion to the Secret Garden, with a visit to a science museum and a day spent together.", "date": "", "p": [["images/moments-hang-1.jpg", ""], ["images/moments-hang-2.jpg", ""], ["images/moments-hang-3.jpg", ""], ["images/moments-hang-4.jpg", ""], ["images/moments-hang-5.jpg", ""], ["images/moments-hang-6.jpg", ""], ["images/moments-hang-7.jpg", ""], ["images/moments-hang-8.jpg", ""], ["images/moments-hang-9.jpg", ""]]}];
+function renderMoments(){var R=$("#momRings");if(!R)return;var ar=LANG==="ar",n=0;
+ MOMENTS.forEach(function(m){n+=m.p.length});
+ $("#momStat").textContent=MOMENTS.length+" "+T("stories")+" \u00b7 "+n+" "+T("photos");
+ R.innerHTML=MOMENTS.map(function(m,i){var x=ar?MOMENTS_AR[i]:m;return'<button type="button" class="ring" data-e="'+i+'" style="--a:'+m.c+'"><span class="rg"><img src="'+(m.cover||m.p[0][0])+'" alt="" style="object-position:'+(m.pos||"50% 50%")+'"></span><b>'+esc(x.t)+'</b><small>'+m.p.length+' '+T("photos")+'</small></button>'}).join("");
+ var all=[];MOMENTS.forEach(function(m,e){m.p.forEach(function(p,i){all.push({e:e,i:i,src:p[0],c:m.c,t:(ar?MOMENTS_AR[e]:m).t})})});
+ var tiles=function(a){return a.map(function(it){return'<button type="button" class="rt" data-e="'+it.e+'" data-i="'+it.i+'" style="--a:'+it.c+'"><img src="'+it.src+'" alt="" loading="lazy"><span>'+esc(it.t)+'</span></button>'}).join("")};
+ var track=function(a){var reps=Math.max(1,Math.ceil(2600/(a.length*254))),s="";for(var r=0;r<reps;r++)s+=tiles(a);return'<div class="rtrack">'+s+s+'</div>'};
+ $("#momReel").innerHTML='<div class="rrow">'+track(all)+'</div><div class="rrow rev">'+track(all.slice().reverse())+'</div>'}
 var evFilter="all";
 function renderEvents(){var ar=LANG==="ar",g=$("#evGrid");if(!g)return;
  $("#evChips").innerHTML=["all"].concat(Object.keys(TAGS)).filter(function(k){return k==="all"||EVENTS.some(function(e){return e.k===k})}).map(function(k){return'<button type="button" class="evc'+(k===evFilter?" on":"")+'" data-k="'+k+'" style="--a:'+(k==="all"?"#8db8f5":TAGS[k][1])+'">'+T(k==="all"?"All":TAGS[k][0])+'</button>'}).join("");
@@ -139,6 +148,25 @@ window.addEventListener("mousemove",function(e){if(!drag)return;var dx=e.clientX
 window.addEventListener("mouseup",function(){if(drag&&!drag.m&&!lb.hidden)lbZoom(lbZ>1?1:2.5);drag=null});
 lbBox.addEventListener("wheel",function(e){e.preventDefault();lbZoom(lbZ+(e.deltaY<0?.4:-.4))},{passive:false});
 document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key==="Escape"){lbClose();e.stopPropagation()}else if(e.key==="ArrowLeft")lbGo(-1);else if(e.key==="ArrowRight")lbGo(1);else if(e.key==="+")lbZoom(lbZ+.75);else if(e.key==="-")lbZoom(lbZ-.75)},true);
+
+var st=document.createElement("div");st.id="st";st.hidden=true;
+st.innerHTML='<div class="stbg" id="stBg"></div><div class="stbox"><div class="stbars" id="stBars"></div><div class="sthead"><img src="images/logo.png" alt=""><div><b id="stT"></b><br><span id="stD"></span></div><button type="button" id="stX" aria-label="Close">&times;</button></div><img id="stImg" alt=""><div class="stcap" id="stCap"></div><button type="button" class="stz stzl" id="stL" aria-label="Previous"></button><button type="button" class="stz stzr" id="stR" aria-label="Next"></button></div>';
+document.body.appendChild(st);
+var stE=0,stI=0;
+function stShow(){var m=MOMENTS[stE],x=LANG==="ar"?MOMENTS_AR[stE]:m,p=m.p[stI];
+ $("#stImg").src=p[0];$("#stBg").style.backgroundImage='url("'+p[0]+'")';
+ $("#stT").textContent=x.t;$("#stD").textContent=m.date?T(m.date):"";$("#stCap").textContent=p[1]?T(p[1]):x.d;
+ $("#stBars").innerHTML=m.p.map(function(_,k){return'<i class="'+(k<stI?"done":k===stI?"cur":"")+'"><b></b></i>'}).join("");}
+function stOpen(e,i){stE=e;stI=i||0;st.hidden=false;document.body.style.overflow="hidden";stShow()}
+function stClose(){st.hidden=true;st.classList.remove("paused");document.body.style.overflow="";$("#stImg").src=""}
+function stNext(){if(stI<MOMENTS[stE].p.length-1){stI++;stShow()}else if(stE<MOMENTS.length-1){stE++;stI=0;stShow()}else stClose()}
+function stPrev(){if(stI>0){stI--;stShow()}else if(stE>0){stE--;stI=MOMENTS[stE].p.length-1;stShow()}}
+$("#stBars").addEventListener("animationend",function(e){if(e.target.parentNode.classList.contains("cur"))stNext()});
+$("#stX").onclick=stClose;$("#stR").onclick=stNext;$("#stL").onclick=stPrev;
+st.addEventListener("pointerdown",function(e){if(e.target.id!=="stX")st.classList.add("paused")});
+["pointerup","pointercancel","pointerleave"].forEach(function(t){st.addEventListener(t,function(){st.classList.remove("paused")})});
+document.addEventListener("keydown",function(e){if(st.hidden)return;if(e.key==="Escape")stClose();else if(e.key==="ArrowRight")stNext();else if(e.key==="ArrowLeft")stPrev()});
+$("#moments").addEventListener("click",function(e){var r=e.target.closest(".ring,.rt");if(r)stOpen(+r.dataset.e,+(r.dataset.i||0))});
 window.NGC={T:T,welcome:welcome,confetti:confetti,getAnn:function(){return Object.assign({},ANN)},setAnn:function(o){ANN=Object.assign({},ANN,o);renderAnn()},getReg:function(){return Object.assign({},REG)},setReg:function(o){REG=Object.assign({},REG,o);renderReg()}};
 applyLang();
 })();

@@ -13,3 +13,5 @@ AR["Questions about the club, permissions or partnerships? Write to the administ
 AR["Phone number"]="رقم الهاتف";
 AR["Registrations closed"]="التسجيل مغلق";
 AR["Close"]="إغلاق";
+Object.assign(AR,{"Moments.": "لحظاتنا.", "Tap a circle to watch the story of each day we spent together.": "اضغط على دائرة لمشاهدة قصة كل يوم قضيناه معاً.", "Date goes here": "التاريخ هنا", "stories": "قصص", "photos": "صور"});
+var MOMENTS_AR=[{"t": "اليوم المفتوح", "d": "فتحت الأقسام أبوابها وعرضت للزوار ما نبنيه ونجرّبه ونبدعه."}, {"t": "ورشة الأمن السيبراني", "d": "ورشة حول أهم أنواع التهديدات الإلكترونية (الفيروسات والتصيّد الإلكتروني وبرامج الفدية) وطرق بسيطة لحماية نفسك على الإنترنت."}, {"t": "يوم الترفيه", "d": "رحلة طلابية إلى «الحديقة السرية» مع زيارة لمتحف علمي ويوم قضيناه معاً."}];
