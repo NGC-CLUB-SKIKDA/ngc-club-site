@@ -170,3 +170,27 @@ $("#moments").addEventListener("click",function(e){var r=e.target.closest(".ring
 window.NGC={T:T,welcome:welcome,confetti:confetti,getAnn:function(){return Object.assign({},ANN)},setAnn:function(o){ANN=Object.assign({},ANN,o);renderAnn()},getReg:function(){return Object.assign({},REG)},setReg:function(o){REG=Object.assign({},REG,o);renderReg()}};
 applyLang();
 })();
+
+/* === Section dock === */
+(function(){
+var dock=document.getElementById("dock");if(!dock)return;
+var hdr=document.querySelector("header"),root=document.documentElement,mq=window.matchMedia("(max-width:1100px)"),ot,cur="",tick=false;
+var map=[].slice.call(dock.querySelectorAll("a[data-s]")).map(function(a){var id=a.getAttribute("data-s");return{a:a,id:id,el:id==="top"?document.querySelector(".hero"):document.getElementById(id)}}).filter(function(x){return x.el});
+if(!map.length)return;
+function hh(){if(hdr)root.style.setProperty("--hh",hdr.offsetHeight+"px")}
+function shut(){dock.classList.remove("open")}
+map.forEach(function(x){x.a.addEventListener("click",function(e){
+ e.preventDefault();
+ if(mq.matches&&!dock.classList.contains("open")){dock.classList.add("open");clearTimeout(ot);ot=setTimeout(shut,4000);return}
+ if(x.id==="top")window.scrollTo({top:0,behavior:"smooth"});else x.el.scrollIntoView({behavior:"smooth",block:"start"});
+ x.a.classList.add("flash");setTimeout(function(){x.a.classList.remove("flash")},1400);setTimeout(shut,500)})});
+document.addEventListener("click",function(e){if(!e.target.closest(".dock"))shut()});
+function upd(){tick=false;var line=window.innerHeight*.4,best=map[0];
+ map.forEach(function(x){if(x.el.getBoundingClientRect().top<=line)best=x});
+ var max=root.scrollHeight-window.innerHeight;
+ if(max>0&&window.scrollY>=max-4)best=map[map.length-1];
+ root.style.setProperty("--p",max>0?Math.min(1,Math.max(0,window.scrollY/max)):0);
+ if(best.id!==cur){cur=best.id;map.forEach(function(x){var on=x.id===cur;x.a.classList.toggle("on",on);x.a.parentNode.classList.toggle("cur",on);if(on)x.a.setAttribute("aria-current","true");else x.a.removeAttribute("aria-current")})}}
+function req(){if(!tick){tick=true;requestAnimationFrame(upd)}}
+window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",function(){hh();req()});window.addEventListener("load",hh);
+hh();upd()})();
