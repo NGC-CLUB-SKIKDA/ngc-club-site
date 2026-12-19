@@ -18,3 +18,8 @@ var MOMENTS_AR=[{"t": "اليوم المفتوح", "d": "فتحت الأقسام
 
 /* Section dock labels */
 (function(){var add={"Home":"الرئيسية","Departments":"الأقسام","Events":"الفعاليات","Moments":"لحظاتنا","Together":"معاً","Team":"الفريق","Feedback":"ملاحظاتكم","Join us":"انضم إلينا"};for(var k in add)if(!(k in AR))AR[k]=add[k]})();
+
+/* Spark Arcade labels */
+(function(){var add={"Spark":"شرارة","Arcade.":"الأركيد.","Three worlds, one rule: learn something, then show off.":"ثلاثة عوالم وقاعدة واحدة: تعلّم شيئاً ثم أبهِرنا.","Enter the Arcade":"ادخل الأركيد","Chemistry lab / Code and robotics den / Art studio":"مختبر الكيمياء / وكر البرمجة والروبوتيك / استوديو الفن","Play now":"العب الآن","Arcade":"الأركيد"};for(var k in add)if(!(k in AR))AR[k]=add[k]})();
+
+(function(){if(!("Arcade" in AR))AR["Arcade"]="الأركيد"})();
